@@ -1,0 +1,5 @@
+# Optional enhancements. The core tool runs on the Python 3.9+ standard
+# library alone; these two packages add richer console output and HTTP
+# handling when installed.
+requests>=2.28
+rich>=13.0

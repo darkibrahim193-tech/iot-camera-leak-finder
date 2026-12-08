@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+iot_camera_report.json
+iot_camera_report.html
+scan_history.json
+.iot-camera-leak-finder/
+.pytest_cache/
+.ruff_cache/
