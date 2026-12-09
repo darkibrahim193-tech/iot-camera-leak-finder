@@ -23,7 +23,6 @@ for your own network.
 - **Author:** DARK IBRAHIM (Bug Bounty Hunter & Cyber Security Expert)
 - **GitHub:** https://github.com/darkibrahim193-tech/iot-camera-leak-finder
 - **Telegram:** https://t.me/Hunter_1B4H14
-- **Facebook:** https://www.facebook.com/profile.php?id=61594594448616
 - **Website:** https://darkibrahim193-tech.github.io/
 - **License:** MIT
 - **Version:** 3.2.0
