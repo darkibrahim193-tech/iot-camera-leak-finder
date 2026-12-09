@@ -10,7 +10,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-3.2.0-red)
 ![Platforms](https://img.shields.io/badge/platforms-Kali%20%7C%20Arch%20%7C%20macOS%20%7C%20Windows%20%7C%20Termux-lightgrey)
-![Tests](https://img.shields.io/badge/tests-56%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-90%20passed-brightgreen)
 
 ```
 v3.2.0 | by DARK IBRAHIM | Bug Bounty Hunter & Cyber Security Expert
@@ -36,7 +36,8 @@ for your own network.
   identification (Hikvision, Dahua, TP-Link Tapo, Xiaomi, Reolink,
   Uniview, Axis and more), mDNS and ONVIF WS-Discovery
 - Camera port check: 80, 443, 554, 8000, 8080, 8554, 8899, 34567,
-  37777, 5000, 9000, 1935
+  37777, 5000, 9000, 1935, or your own list with `--ports`
+  (for example `--ports 80,443,554,8000-8010`)
 - External exposure check: Shodan lookup for your own public IP, plus
   a manual mobile-data outside check guide
 - UPnP/SSDP check listing automatic router port forwards
@@ -49,7 +50,8 @@ for your own network.
 - `--mask` partially masks your public IP in every report
 - Scan history in `~/.iot-camera-leak-finder/history.json` with
   NEW open port highlighting since the previous scan
-- Rate limited (default 20 connections/second), threaded scanner,
+- Rate limited (default 20 connections/second, maximum 100),
+  threaded scanner,
   Python 3.9+, core features run on the standard library, no root
   needed. Platforms: Kali Linux, Arch Linux, Termux, Windows, macOS.
 
@@ -132,6 +134,12 @@ HTML and JSON reports with masked public IP:
 python3 iot_camera_leak_finder.py --scan-all --report html,json --mask
 ```
 
+Custom camera ports:
+
+```bash
+python3 iot_camera_leak_finder.py --lan-only --ports 80,443,554,8000-8010
+```
+
 Custom rate and timeout:
 
 ```bash
@@ -201,7 +209,8 @@ MIT. See [LICENSE](LICENSE).
   (Hikvision, Dahua, TP-Link Tapo, Xiaomi, Reolink, Uniview),
   mDNS ও ONVIF WS-Discovery
 - ক্যামেরা পোর্ট চেক: 80, 443, 554, 8000, 8080, 8554, 8899, 34567,
-  37777, 5000, 9000, 1935
+  37777, 5000, 9000, 1935; নিজের পোর্ট তালিকা দিতে `--ports` ব্যবহার
+  করুন (যেমন `--ports 80,443,554,8000-8010`)
 - বাইরে থেকে এক্সপোজার চেক: Shodan (নিজের Public IP) এবং মোবাইল
   ডেটা থেকে ম্যানুয়াল চেকের ধাপ
 - UPnP দিয়ে রাউটার অটোমেটিক পোর্ট ফরোয়ার্ড করেছে কিনা চেক

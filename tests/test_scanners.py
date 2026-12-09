@@ -50,7 +50,7 @@ def test_public_ip_fallback_services():
 def test_scan_ports_with_mock_connect():
     open_set = {80, 554}
     result = network.scan_ports(
-        "192.168.1.50", ports=[80, 443, 554], rate=1000,
+        "192.168.1.50", ports=[80, 443, 554], rate=100,
         connect=lambda host, port, timeout: port in open_set)
     assert result == [80, 554]
 
@@ -62,7 +62,7 @@ def test_discover_lan_with_mocks():
         return host == "192.168.1.50" and port in (80, 554)
 
     devices = network.discover_lan(
-        "192.168.1.48/30", rate=1000, timeout=1,
+        "192.168.1.48/30", rate=100, timeout=1,
         ping=lambda host, timeout: False, connect=connect, arp=arp)
     by_ip = {d["ip"]: d for d in devices}
     assert by_ip["192.168.1.50"]["vendor"] == "Hikvision"

@@ -27,7 +27,8 @@ def test_own_public_ip_allowed():
 
 
 def test_private_and_loopback_allowed():
-    assert validate_target("192.168.1.50") == "192.168.1.50"
+    assert validate_target("192.168.1.50",
+                           own_networks=["192.168.1.0/24"]) == "192.168.1.50"
     assert validate_target("127.0.0.1") == "127.0.0.1"
 
 

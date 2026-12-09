@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from typing import Dict, List, Optional
 
 
@@ -14,6 +15,16 @@ def history_path() -> str:
                         ".iot-camera-leak-finder", "history.json")
 
 
+def _clean_entry(entry: object) -> Optional[Dict]:
+    if not isinstance(entry, dict):
+        return None
+    ports = entry.get("open_ports")
+    entry = dict(entry)
+    entry["open_ports"] = ([str(p) for p in ports]
+                           if isinstance(ports, list) else [])
+    return entry
+
+
 def load_history(path: Optional[str] = None) -> List[Dict]:
     path = path or history_path()
     try:
@@ -21,38 +32,80 @@ def load_history(path: Optional[str] = None) -> List[Dict]:
             data = json.load(handle)
     except (OSError, ValueError):
         return []
-    return data if isinstance(data, list) else []
+    if not isinstance(data, list):
+        return []
+    return [clean for clean in (_clean_entry(e) for e in data)
+            if clean is not None]
 
 
 def save_scan(entry: Dict, path: Optional[str] = None, keep: int = 50) -> str:
+    """Append one scan atomically with owner-only permissions on POSIX."""
     path = path or history_path()
     history = load_history(path)
     history.append(entry)
     history = history[-keep:]
-    directory = os.path.dirname(path)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(history, handle, indent=2)
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    if os.name == "posix":
+        try:
+            os.chmod(directory, 0o700)
+        except OSError:
+            pass
+    fd, tmp_path = tempfile.mkstemp(prefix=".history-", suffix=".tmp",
+                                    dir=directory)
+    try:
+        if os.name == "posix":
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(history, handle, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+    if os.name == "posix":
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
     return path
+
+
+def previous_same_scope(history: List[Dict], mode: str,
+                        scope: str) -> Optional[Dict]:
+    """Latest previous scan with the same mode and scope, if any."""
+    for entry in reversed(history or []):
+        if entry.get("mode", "") == mode and entry.get("scope", "") == scope:
+            return entry
+    return None
 
 
 def open_port_keys(report: Dict) -> List[str]:
     """Stable 'host:port' keys for every open port in a report."""
     keys = []
-    for device in report.get("devices", []):
+    devices = report.get("devices") if isinstance(report, dict) else []
+    for device in devices or []:
+        if not isinstance(device, dict):
+            continue
         host = device.get("ip", "")
-        for port in device.get("open_ports", []):
+        for port in device.get("open_ports", []) or []:
             keys.append("%s:%s" % (host, port))
-    external = report.get("external", {}) or {}
-    for port in external.get("open_ports", []) or []:
-        keys.append("public:%s" % port)
+    external = (report.get("external") or {}) if isinstance(report, dict) \
+        else {}
+    if isinstance(external, dict):
+        for port in external.get("open_ports", []) or []:
+            keys.append("public:%s" % port)
     return sorted(set(keys))
 
 
 def new_open_ports(report: Dict, previous: Optional[Dict]) -> List[str]:
     """Ports open in this scan that were not open in the previous one."""
-    if not previous:
+    if not previous or not isinstance(previous, dict):
         return []
-    before = set(previous.get("open_ports", []))
+    before_ports = previous.get("open_ports")
+    before = set(before_ports) if isinstance(before_ports, list) else set()
     return [key for key in open_port_keys(report) if key not in before]
